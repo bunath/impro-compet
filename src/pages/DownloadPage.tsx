@@ -16,14 +16,11 @@ export function DownloadPage() {
     (async () => {
       let message: string | null = null;
       try {
-        useLibraryStore
-          .getState()
-          .setPack(await downloadPack('base', (r) => alive && setProgress(r)));
+        useLibraryStore.getState().setPack(await downloadPack('base', (r) => alive && setProgress(r)));
       } catch (e) {
         logger.warn('first-run', 'téléchargement impossible, pack embarqué utilisé', String(e));
         useLibraryStore.getState().setPack(BASE_PACK);
-        message =
-          'Hors-ligne : pack intégré installé. Mise à jour automatique à la prochaine ouverture connectée.';
+        message = 'Hors-ligne : pack intégré installé. Mise à jour automatique à la prochaine ouverture connectée.';
         setProgress(1);
       }
       if (!alive) return;

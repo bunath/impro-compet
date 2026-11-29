@@ -24,6 +24,11 @@ src-tauri/      Rust : plugins (http, fs, dialog, log, updater, process), capabi
 - **Mode surprise** : l'état contient les vrais points ; seul le rendu spectateur affiche « ? ».
 - **Mises à jour de l'app** : vérification au lancement (build release), installation uniquement sur clic.
 
+## Vidéo de démarrage
+
+`public/splash.mp4` est rendue par `tools/render_splash.py` (palet 3D, projecteurs, patinoire ; Python + numpy + OpenCV + ffmpeg).
+Pour la régénérer : `python3 tools/render_splash.py` (≈ 6 min en 1080p). L'écran `SplashPage` la lit puis affiche « Bienvenue ».
+
 ## Modèle de données (src/lib/types.ts)
 
 Team · Category · TimePreset · MessagePreset · ResourcePack · MatchConfig · LiveState · MatchExport.

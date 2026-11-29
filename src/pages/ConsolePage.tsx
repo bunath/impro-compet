@@ -9,8 +9,7 @@ import { TimeControls } from '@/components/console/TimeControls';
 import { Button, Toggle } from '@/components/ui';
 import { usePublishLive } from '@/hooks/useBusState';
 import { useNow } from '@/hooks/useNow';
-import { buildExport, exportFileName } from '@/lib/exportMatch';
-import { saveJsonFile } from '@/services/files';
+import { exportCurrentMatch } from '@/services/quit';
 import { openSpectatorWindow } from '@/services/windows';
 import { useAppStore } from '@/store/appStore';
 import { useLibraryStore } from '@/store/libraryStore';
@@ -26,12 +25,6 @@ export function ConsolePage() {
   // Arrête automatiquement les chronos arrivés à zéro.
   useEffect(() => useMatchStore.getState().stopClocksIfElapsed(now), [now]);
 
-  const exportMatch = () =>
-    void saveJsonFile(
-      exportFileName(config),
-      JSON.stringify(buildExport(config, useMatchStore.getState().live), null, 2),
-    );
-
   return (
     <div className="flex h-full flex-col">
       <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-panel px-3">
@@ -43,21 +36,13 @@ export function ConsolePage() {
           label={surprise ? 'Mode surprise : points masqués' : 'Mode surprise'}
         />
         <div className="ml-auto flex items-center gap-2">
-          <Button
-            size="sm"
-            icon={<ExternalLink size={13} />}
-            onClick={() => void openSpectatorWindow()}
-          >
+          <Button size="sm" icon={<ExternalLink size={13} />} onClick={() => void openSpectatorWindow()}>
             Écran spectateur
           </Button>
-          <Button size="sm" icon={<Download size={13} />} onClick={exportMatch}>
+          <Button size="sm" icon={<Download size={13} />} onClick={() => void exportCurrentMatch()}>
             Exporter
           </Button>
-          <Button
-            size="sm"
-            icon={<Settings2 size={13} />}
-            onClick={() => useAppStore.getState().go('setup')}
-          >
+          <Button size="sm" icon={<Settings2 size={13} />} onClick={() => useAppStore.getState().go('setup')}>
             Préparation
           </Button>
         </div>

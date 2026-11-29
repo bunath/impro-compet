@@ -2,7 +2,7 @@
   {
     "id": "base",
     "name": "Pack de base",
-    "description": "Catégories, temps et messages classiques d’un match d’improvisation.",
-    "version": 1
+    "description": "Catégories du bréviaire du match d’improvisation (LIDY), temps et messages classiques.",
+    "version": 2
   }
 ]

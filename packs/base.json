@@ -1,55 +1,163 @@
 {
   "id": "base",
   "name": "Pack de base",
-  "version": 1,
-  "description": "Catégories, temps et messages classiques d’un match d’improvisation.",
+  "version": 2,
+  "description": "Catégories du bréviaire du match d’improvisation (LIDY), temps et messages classiques.",
   "categories": [
     {
-      "id": "base-libre",
-      "name": "Libre",
+      "id": "base-sans-parole",
+      "name": "Sans parole",
+      "description": "M/C — Bruitages, gromelots et onomatopées autorisés, mais pas de paroles distinctes.",
       "origin": "pack"
     },
     {
-      "id": "base-comparee",
-      "name": "Comparée",
-      "origin": "pack"
-    },
-    {
-      "id": "base-mixte",
-      "name": "Mixte",
-      "origin": "pack"
-    },
-    {
-      "id": "base-cantonnee",
-      "name": "Cantonnée",
+      "id": "base-silencieuse",
+      "name": "Silencieuse",
+      "description": "C — Aucun bruit volontaire dans l’aire de jeu.",
       "origin": "pack"
     },
     {
       "id": "base-chantee",
       "name": "Chantée",
+      "description": "M/C — Toutes les paroles doivent être chantées.",
       "origin": "pack"
     },
     {
-      "id": "base-sans-paroles",
-      "name": "Sans paroles",
+      "id": "base-avec-accessoire",
+      "name": "Avec accessoire",
+      "description": "C — L’arbitre montre un accessoire dont les joueurs détournent la fonction initiale.",
       "origin": "pack"
     },
     {
-      "id": "base-chaine",
-      "name": "Chaînée",
+      "id": "base-poursuite",
+      "name": "Poursuite",
+      "description": "M/C — Une équipe improvise, l’arbitre siffle, les joueurs se figent et l’autre équipe reprend là où elle s’était arrêtée.",
       "origin": "pack"
     },
     {
-      "id": "base-theme",
-      "name": "Thème imposé",
+      "id": "base-fusillade",
+      "name": "Fusillade",
+      "description": "M/C — Les joueurs improvisent à tour de rôle 30 secondes sur un thème, sans temps de réflexion.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-zapping",
+      "name": "Zapping",
+      "description": "M — Au signal « zapping », les joueurs s’immobilisent et une nouvelle improvisation démarre depuis cette position.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-alphabet",
+      "name": "Alphabet",
+      "description": "M — La 1re phrase commence par « A », la suivante par « B », et ainsi de suite jusqu’à « Z ».",
+      "origin": "pack"
+    },
+    {
+      "id": "base-immobile",
+      "name": "Immobile",
+      "description": "C — Les joueurs ne bougent pas du début à la fin de l’improvisation.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-seulement-les-coaches",
+      "name": "Seulement les coaches",
+      "description": "M — Seuls les coaches jouent cette improvisation.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-degressive",
+      "name": "Dégressive (Tourbillon du temps)",
+      "description": "M/C — La même improvisation sur une durée de plus en plus courte (ex. 2’, 1’, 30’’, 15’’).",
+      "origin": "pack"
+    },
+    {
+      "id": "base-amplifiee",
+      "name": "Amplifiée (Exagérée)",
+      "description": "M/C — La même improvisation jouée de plus en plus exagérément, sur la même durée.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-doublee",
+      "name": "Doublée",
+      "description": "M/C — Des joueurs en réserve font tous les sons et les paroles des joueurs visibles.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-humeur",
+      "name": "Humeur",
+      "description": "M — Des zones d’humeur sont définies : le personnage adapte son humeur à la zone où il se trouve.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-intervention-arbitre",
+      "name": "Intervention de l’arbitre",
+      "description": "M — L’arbitre modifie à volonté n’importe quel élément de l’improvisation en cours.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-chaines-tele",
+      "name": "Chaînes de télévision",
+      "description": "M — Des binômes mixtes jouent des programmes télé ; l’arbitre zappe d’une chaîne à l’autre.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-rimee",
+      "name": "Rimée",
+      "description": "M/C — Toutes les paroles doivent rimer.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-en-verite",
+      "name": "En vérité",
+      "description": "M/C — Un événement historique connu est réinterprété : la version que personne n’a retenue.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-croisee",
+      "name": "Croisée",
+      "description": "M — Au coup de sifflet, les joueurs échangent places et personnages avec l’autre équipe.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-deja-vu",
+      "name": "Déjà vu",
+      "description": "M — Une même improvisation est rejouée avec une nouvelle catégorie à chaque fois.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-sans-limite",
+      "name": "Sans limite",
+      "description": "M/C — Les joueurs ne sont plus cantonnés à la patinoire comme aire de jeu.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-dramatique",
+      "name": "Dramatique",
+      "description": "M/C — Moins de caricature, plus de sincérité et de simplicité dans les personnages et l’histoire.",
+      "origin": "pack"
+    },
+    {
+      "id": "base-a-la-maniere-de",
+      "name": "À la manière de…",
+      "description": "M/C — À la manière d’un auteur ou d’un style.",
       "origin": "pack"
     }
   ],
   "timePresets": [
     {
+      "id": "base-t20",
+      "label": "0:20 caucus",
+      "seconds": 20
+    },
+    {
       "id": "base-t30",
       "label": "0:30",
       "seconds": 30
+    },
+    {
+      "id": "base-t45",
+      "label": "0:45",
+      "seconds": 45
     },
     {
       "id": "base-t60",
@@ -75,26 +183,36 @@
       "id": "base-t300",
       "label": "5:00",
       "seconds": 300
+    },
+    {
+      "id": "base-t600",
+      "label": "10:00",
+      "seconds": 600
     }
   ],
   "messagePresets": [
     {
       "id": "base-m0",
+      "text": "Vote du public : sortez les cartons !",
+      "seconds": 10
+    },
+    {
+      "id": "base-m1",
+      "text": "Caucus : 20 secondes",
+      "seconds": 20
+    },
+    {
+      "id": "base-m2",
       "text": "Merci au public !",
       "seconds": 5
     },
     {
-      "id": "base-m1",
-      "text": "Vote du public",
-      "seconds": 8
-    },
-    {
-      "id": "base-m2",
+      "id": "base-m3",
       "text": "Pause technique",
       "seconds": 10
     },
     {
-      "id": "base-m3",
+      "id": "base-m4",
       "text": "Changement de joueurs",
       "seconds": 8
     }

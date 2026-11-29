@@ -6,7 +6,7 @@ Les packs vivent dans le repo, dossier `packs/`, et sont téléchargés par l'ap
 
 - `packs/index.json` : liste des packs `[{ id, name, description, version }]` (écran « Autre pack »).
 - `packs/<id>.json` : le pack complet (`ResourcePack`, voir `src/lib/types.ts`).
-- `packs/base.json` : pack de base. Téléchargé au 1er lancement, puis mis à jour en silence à chaque ouverture
+- `packs/base.json` : pack de base (23 catégories du bréviaire du match d'improvisation, version scolaire LIDY). Téléchargé au 1er lancement, puis mis à jour en silence à chaque ouverture
   si sa `version` est plus grande que celle déjà installée. Un pack identique est embarqué dans l'app
   (`src/lib/basePack.ts`) pour le premier lancement hors-ligne.
 
