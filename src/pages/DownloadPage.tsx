@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ProgressBar } from '@/components/ui';
 import { BASE_PACK } from '@/lib/basePack';
 import { logger } from '@/lib/logger';
-import { downloadPack } from '@/services/api';
+import { downloadPack } from '@/services/packs';
 import { useAppStore } from '@/store/appStore';
 import { useLibraryStore } from '@/store/libraryStore';
 
@@ -16,14 +16,11 @@ export function DownloadPage() {
     (async () => {
       let message: string | null = null;
       try {
-        useLibraryStore
-          .getState()
-          .setPack(await downloadPack('base', (r) => alive && setProgress(r)));
+        useLibraryStore.getState().setPack(await downloadPack('base', (r) => alive && setProgress(r)));
       } catch (e) {
-        logger.warn('first-run', 'pack serveur indisponible, pack embarqué utilisé', String(e));
+        logger.warn('first-run', 'téléchargement impossible, pack embarqué utilisé', String(e));
         useLibraryStore.getState().setPack(BASE_PACK);
-        message =
-          'Serveur indisponible : pack intégré installé. Mise à jour automatique plus tard.';
+        message = 'Hors-ligne : pack intégré installé. Mise à jour automatique à la prochaine ouverture connectée.';
         setProgress(1);
       }
       if (!alive) return;

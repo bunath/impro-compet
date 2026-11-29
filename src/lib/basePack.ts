@@ -1,7 +1,7 @@
 import type { MatchConfig, ResourcePack } from './types';
 import { uid } from './id';
 
-/** Pack embarqué : sert au premier lancement quand le serveur est fermé (22h–7h). */
+/** Pack embarqué : sert au premier lancement quand le serveur est hors horaires. */
 export const BASE_PACK: ResourcePack = {
   id: 'base',
   name: 'Pack de base',
@@ -27,11 +27,7 @@ export const BASE_PACK: ResourcePack = {
     ['Vote du public', 8],
     ['Pause technique', 10],
     ['Changement de joueurs', 8],
-  ].map(([text, seconds]) => ({
-    id: `base-m${seconds}-${text}`,
-    text: String(text),
-    seconds: Number(seconds),
-  })),
+  ].map(([text, seconds]) => ({ id: `base-m${seconds}-${text}`, text: String(text), seconds: Number(seconds) })),
 };
 
 export function blankConfig(): MatchConfig {

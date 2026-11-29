@@ -1,10 +1,5 @@
 export type Id = string;
 
-export interface User {
-  id: Id;
-  username: string;
-  email: string;
-}
 export interface Team {
   id: Id;
   name: string;
@@ -27,7 +22,7 @@ export interface MessagePreset {
   seconds: number;
 }
 
-/** Pack de ressources distribué par le serveur (ou embarqué hors-ligne). */
+/** Pack de ressources hébergé dans le repo (ou embarqué hors-ligne). */
 export interface ResourcePack {
   id: Id;
   name: string;

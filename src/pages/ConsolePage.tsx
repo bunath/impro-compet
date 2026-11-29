@@ -6,7 +6,7 @@ import { MessagePanel } from '@/components/console/MessagePanel';
 import { SpectatorPreview } from '@/components/console/SpectatorPreview';
 import { TeamsPanel } from '@/components/console/TeamsPanel';
 import { TimeControls } from '@/components/console/TimeControls';
-import { Button, ServerBanner, Toggle } from '@/components/ui';
+import { Button, Toggle } from '@/components/ui';
 import { usePublishLive } from '@/hooks/useBusState';
 import { useNow } from '@/hooks/useNow';
 import { buildExport, exportFileName } from '@/lib/exportMatch';
@@ -43,22 +43,13 @@ export function ConsolePage() {
           label={surprise ? 'Mode surprise : points masqués' : 'Mode surprise'}
         />
         <div className="ml-auto flex items-center gap-2">
-          <ServerBanner />
-          <Button
-            size="sm"
-            icon={<ExternalLink size={13} />}
-            onClick={() => void openSpectatorWindow()}
-          >
+          <Button size="sm" icon={<ExternalLink size={13} />} onClick={() => void openSpectatorWindow()}>
             Écran spectateur
           </Button>
           <Button size="sm" icon={<Download size={13} />} onClick={exportMatch}>
             Exporter
           </Button>
-          <Button
-            size="sm"
-            icon={<Settings2 size={13} />}
-            onClick={() => useAppStore.getState().go('setup')}
-          >
+          <Button size="sm" icon={<Settings2 size={13} />} onClick={() => useAppStore.getState().go('setup')}>
             Préparation
           </Button>
         </div>

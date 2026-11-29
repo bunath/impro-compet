@@ -1,0 +1,8 @@
+[
+  {
+    "id": "base",
+    "name": "Pack de base",
+    "description": "Catégories, temps et messages classiques d’un match d’improvisation.",
+    "version": 1
+  }
+]

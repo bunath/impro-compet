@@ -19,7 +19,7 @@
     "updater:default",
     {
       "identifier": "http:default",
-      "allow": [{ "url": "https://*.ts.net" }, { "url": "https://*.ts.net/*" }]
+      "allow": [{ "url": "https://raw.githubusercontent.com/bunath/impro-compet/*" }]
     }
   ]
 }
