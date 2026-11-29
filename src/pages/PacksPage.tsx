@@ -47,7 +47,11 @@ export function PacksPage() {
                 </p>
                 <p className="text-xs text-muted">{p.description}</p>
               </div>
-              <Button variant="primary" disabled={progress !== null} onClick={() => void pick(p.id)}>
+              <Button
+                variant="primary"
+                disabled={progress !== null}
+                onClick={() => void pick(p.id)}
+              >
                 Choisir
               </Button>
             </div>

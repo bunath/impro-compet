@@ -36,13 +36,21 @@ export function ConsolePage() {
           label={surprise ? 'Mode surprise : points masqués' : 'Mode surprise'}
         />
         <div className="ml-auto flex items-center gap-2">
-          <Button size="sm" icon={<ExternalLink size={13} />} onClick={() => void openSpectatorWindow()}>
+          <Button
+            size="sm"
+            icon={<ExternalLink size={13} />}
+            onClick={() => void openSpectatorWindow()}
+          >
             Écran spectateur
           </Button>
           <Button size="sm" icon={<Download size={13} />} onClick={() => void exportCurrentMatch()}>
             Exporter
           </Button>
-          <Button size="sm" icon={<Settings2 size={13} />} onClick={() => useAppStore.getState().go('setup')}>
+          <Button
+            size="sm"
+            icon={<Settings2 size={13} />}
+            onClick={() => useAppStore.getState().go('setup')}
+          >
             Préparation
           </Button>
         </div>
