@@ -1719,7 +1719,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "impro-regie"
+name = "impro"
 version = "0.1.0"
 dependencies = [
  "log",
