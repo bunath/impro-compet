@@ -14,6 +14,12 @@ const live: LiveState = {
   halftime: { remainingMs: 0, startedAt: null, active: false, durationMs: 0 },
   message: null,
   surprise: false,
+  timerLabel: null,
+  impro: { nature: null, startingTeam: null, title: '', players: null, durationSeconds: null },
+  cardEnabled: true,
+  cardVisible: false,
+  matchName: 'Match',
+  intro: null,
 };
 
 describe('export', () => {
@@ -25,8 +31,6 @@ describe('export', () => {
     expect(() => parseExport('{"foo":1}')).toThrow();
   });
   it('nom de fichier propre', () => {
-    expect(exportFileName(blankConfig())).toMatch(
-      /^match-equipe-a-vs-equipe-b-\d{4}-\d{2}-\d{2}\.json$/,
-    );
+    expect(exportFileName(blankConfig())).toMatch(/^match-equipe-a-vs-equipe-b-\d{4}-\d{2}-\d{2}\.json$/);
   });
 });

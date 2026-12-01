@@ -24,6 +24,14 @@ src-tauri/      Rust : plugins (http, fs, dialog, log, updater, process), capabi
 - **Mode surprise** : l'état contient les vrais points ; seul le rendu spectateur affiche « ? ».
 - **Mises à jour de l'app** : vérification au lancement (build release), installation uniquement sur clic.
 
+## Côté public (animations)
+
+`SpectatorScreen` compose des sous-composants animés (framer-motion) : `ScoreDigit` (chiffres qui défilent + onde de lumière),
+`TeamBlock` (fautes, bandeau « Pénalité »), `ClockDisplay` (pulse et rouge dans les 10 dernières secondes),
+`ImproCard` (carte d'improvisation, option), `HalftimeView` (anneau de progression), `MessageBanner`,
+`AmbientLights` (halos et faisceaux) et `IntroOverlay` (vidéo + nom du match + « C’est parti ! », déclenchée par `live.intro`).
+Tout est piloté par `LiveState` + l'horloge `now` : aucun état caché côté spectateur.
+
 ## Vidéo de démarrage
 
 `public/splash.mp4` est rendue par `tools/render_splash.py` (palet 3D, projecteurs, patinoire ; Python + numpy + OpenCV + ffmpeg).

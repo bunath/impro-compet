@@ -1,27 +1,41 @@
 import { logger } from '@/lib/logger';
 import { isTauri } from '@/lib/tauri';
+import { useAppStore } from '@/store/appStore';
 import { useUpdateStore } from '@/store/updateStore';
 
 type PendingUpdate = Awaited<ReturnType<typeof import('@tauri-apps/plugin-updater').check>>;
 let pending: PendingUpdate = null;
 
-/** Vérifie au lancement. N'installe JAMAIS sans clic (pas de redémarrage en plein match). */
+/** Recherche une mise à jour (lancement ou bouton de l'accueil). N'installe rien. */
 export async function checkForUpdates(): Promise<void> {
-  if (!isTauri() || import.meta.env.DEV) return;
+  const ui = useUpdateStore.getState();
+  if (!isTauri() || import.meta.env.DEV) {
+    ui.set({ status: 'unavailable' });
+    return;
+  }
+  ui.set({ status: 'checking', error: null });
   try {
     const { check } = await import('@tauri-apps/plugin-updater');
     pending = await check();
     if (pending) {
       logger.info('updater', `mise à jour ${pending.version} disponible`);
-      useUpdateStore.getState().set({ status: 'available', version: pending.version });
+      ui.set({ status: 'available', version: pending.version, notes: pending.body ?? null });
+    } else {
+      ui.set({ status: 'uptodate', version: null, notes: null });
     }
   } catch (e) {
     logger.warn('updater', 'vérification impossible', String(e));
+    ui.set({ status: 'error', error: String(e) });
   }
 }
 
-export async function installUpdate(): Promise<void> {
+/**
+ * Télécharge, installe et redémarre. `auto` = déclenchement automatique : refusé hors de l'écran
+ * d'accueil, pour ne jamais redémarrer en pleine préparation ou en plein match.
+ */
+export async function installUpdate({ auto = false }: { auto?: boolean } = {}): Promise<void> {
   if (!pending) return;
+  if (auto && useAppStore.getState().screen !== 'welcome') return;
   const ui = useUpdateStore.getState();
   ui.set({ status: 'downloading', progress: 0 });
   try {
@@ -39,6 +53,6 @@ export async function installUpdate(): Promise<void> {
     await relaunch();
   } catch (e) {
     logger.error('updater', 'installation échouée', String(e));
-    ui.set({ status: 'error' });
+    ui.set({ status: 'error', error: String(e) });
   }
 }

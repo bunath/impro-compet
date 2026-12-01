@@ -5,7 +5,4 @@ interface QuitState {
   setOpen: (open: boolean) => void;
 }
 
-export const useQuitStore = create<QuitState>((set) => ({
-  open: false,
-  setOpen: (open) => set({ open }),
-}));
+export const useQuitStore = create<QuitState>((set) => ({ open: false, setOpen: (open) => set({ open }) }));

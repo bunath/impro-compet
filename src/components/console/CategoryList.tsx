@@ -1,30 +1,27 @@
-import { Card, Button } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import type { Category } from '@/lib/types';
 import { useMatchStore } from '@/store/matchStore';
 
-export function CategoryList({
-  categories,
-  allowNone,
-}: {
-  categories: Category[];
-  allowNone: boolean;
-}) {
+const cell = '!h-auto min-h-8 justify-start whitespace-normal py-1.5 text-left leading-tight';
+
+export function CategoryList({ categories, allowNone }: { categories: Category[]; allowNone: boolean }) {
   const current = useMatchStore((s) => s.live.category);
   const select = useMatchStore((s) => s.selectCategory);
   return (
-    <Card title="Catégories" className="min-h-0 flex-1 overflow-y-auto">
-      <div className="flex flex-col gap-1.5">
+    <Card title={`Catégories · ${categories.length}`} className="flex min-h-0 flex-1 flex-col">
+      <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-1.5 overflow-y-auto pr-1">
         {allowNone && (
-          <Button active={current === null} onClick={() => select(null)} className="justify-start">
+          <Button active={current === null} onClick={() => select(null)} className={`${cell} col-span-2`}>
             Pas de catégorie
           </Button>
         )}
         {categories.map((c) => (
           <Button
             key={c.id}
+            title={c.description ?? c.name}
             active={current === c.name}
             onClick={() => select(c.name)}
-            className="justify-start"
+            className={cell}
           >
             {c.name}
           </Button>

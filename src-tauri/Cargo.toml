@@ -1,6 +1,6 @@
 [package]
-name = "impro"
-version = "0.1.0"
+name = "impro-regie"
+version = "1.0.0"
 description = "Régie de match d'improvisation théâtrale"
 edition = "2021"
 

@@ -3,6 +3,7 @@ export * from './Card';
 export * from './EditableList';
 export * from './Field';
 export * from './ProgressBar';
+export * from './Segmented';
 export * from './Stepper';
 export * from './Tile';
 export * from './Toggle';

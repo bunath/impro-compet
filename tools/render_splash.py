@@ -22,6 +22,7 @@ ap.add_argument('--fps', type=int, default=30)
 ap.add_argument('--dur', type=float, default=6.0)
 ap.add_argument('--out', default='public/splash.mp4')
 ap.add_argument('--still', default='')
+ap.add_argument('--frames', default='', help='dossier d\'images intermédiaires (rendu reprenable)')
 args = ap.parse_args()
 W, H, FPS, DUR = args.w, args.h, args.fps, args.dur
 ASPECT = W / H
@@ -42,6 +43,17 @@ LIGHTS = [  # x, couleur
 ]
 AMBER = np.array((1.0, 0.62, 0.12), f32)
 CYAN = np.array((0.2, 0.7, 1.0), f32)
+
+# ---------- textures des faces (texte gravé) ----------
+TEXN = 512
+
+def make_tex(word):
+    img = np.zeros((TEXN, TEXN), np.uint8)
+    (tw, th_), _ = cv2.getTextSize(word, cv2.FONT_HERSHEY_DUPLEX, 2.0, 5)
+    cv2.putText(img, word, ((TEXN - tw) // 2, (TEXN + th_) // 2), cv2.FONT_HERSHEY_DUPLEX, 2.0, 255, 5, cv2.LINE_AA)
+    return cv2.GaussianBlur(img, (0, 0), 0.8).astype(np.float32) / 255
+
+FACE_TEX = {1: make_tex('IMPRO'), 2: make_tex('MATCH')}
 
 # ---------- utilitaires ----------
 def smooth(a, b, x):
@@ -77,7 +89,7 @@ NOISE_LOW = rng.random((9, 16)).astype(f32)
 class Cam:
     def __init__(self, t):
         p = float(smooth(0.0, DUR, t))
-        self.pos = np.array([0.0, 2.3 - 0.5 * p, 7.4 - 1.7 * p], f32)
+        self.pos = np.array([0.8 * math.sin(p * math.pi * 1.2), 2.3 - 0.5 * p, 7.4 - 1.7 * p], f32)
         target = np.array([0.0, 1.0 - 0.15 * p, 0.0], f32)
         self.f = norm(target - self.pos)
         self.r = norm(np.cross(self.f, np.array([0, 1, 0], f32)))
@@ -184,12 +196,16 @@ def puck_trace(O, D, C, Rm, lights, cam_pos, light_gain):
     for face, col in ((1, AMBER), (2, CYAN)):
         m = which == face
         ang = th if face == 1 else -th
-        e = ring(r, 0.80, 0.845) * 0.9 + ring(r, 0.49, 0.505) * 0.25
+        e = ring(r, 0.80, 0.845) * 0.9
         ticks = ring(r, 0.885, 0.965) * (np.abs(np.sin(ang * 6)) > 0.985)  # 12 repères
-        wedge = ring(r, 0.14, 0.46) * (np.abs(((ang + math.pi) % (2 * math.pi)) - math.pi) < 0.055)
-        e = np.clip(e + ticks * 0.9 + wedge * 1.0, 0, 1)
+        wedge = ring(r, 0.66, 0.78) * (np.abs(((ang + math.pi) % (2 * math.pi)) - math.pi) < 0.07)  # repère de rotation
+        tex = FACE_TEX[face]
+        cx = np.clip(((qx if face == 1 else -qx) * 0.5 + 0.5) * (TEXN - 1), 0, TEXN - 1).astype(np.int32)
+        cz = np.clip((qz * 0.5 + 0.5) * (TEXN - 1), 0, TEXN - 1).astype(np.int32)
+        txt = tex[cz, cx] * (r < 0.62)
+        e = np.clip(e + ticks * 0.9 + wedge + txt, 0, 1)
         emit += np.where(m[:, None], col * e[:, None] * 0.75, 0)
-        lift = ring(r, 0.0, 0.5, 0.06) * 0.012
+        lift = ring(r, 0.0, 0.64, 0.06) * 0.012
         alb = np.where(m[:, None], alb + lift[:, None], alb)
     # éclairage monde
     nw = n @ Rm.T
@@ -206,6 +222,33 @@ def puck_trace(O, D, C, Rm, lights, cam_pos, light_gain):
     col += fres[:, None] * np.array((0.10, 0.16, 0.30), f32) * 0.35
     col += emit
     return col, hit, t
+
+# ---------- étincelles à l'impact ----------
+SP_N = 70
+SP_ANG = rng.uniform(0, 2 * math.pi, SP_N)
+SP_SPD = rng.uniform(1.4, 5.2, SP_N)
+SP_UP = rng.uniform(1.2, 4.6, SP_N)
+SP_LIFE = rng.uniform(0.45, 0.95, SP_N)
+
+def sparks(img, cam, s, amp):
+    if s <= 0 or s > 1.0:
+        return
+    layer = np.zeros((H, W, 3), f32)
+    for k in range(SP_N):
+        if s > SP_LIFE[k]:
+            continue
+        def pos(ss):
+            return np.array([math.cos(SP_ANG[k]) * SP_SPD[k] * ss * 0.55,
+                             0.12 + SP_UP[k] * ss - 0.5 * G * ss * ss,
+                             math.sin(SP_ANG[k]) * SP_SPD[k] * ss * 0.35], f32)
+        a, b = pos(s), pos(max(0.0, s - 0.035))
+        if a[1] < 0.03:
+            continue
+        ax, ay, _ = cam.project(a)
+        bx, by, _ = cam.project(b)
+        br = (1 - s / SP_LIFE[k]) ** 1.5 * amp
+        cv2.line(layer, (int(bx), int(by)), (int(ax), int(ay)), (br * 1.0, br * 0.85, br * 0.55), max(1, int(2.5 * H / 1080)), cv2.LINE_AA)
+    img += cv2.GaussianBlur(layer, (0, 0), 1.6 * H / 1080) * 2.2 + layer
 
 # ---------- rendu d'une image ----------
 def render(t):
@@ -326,6 +369,9 @@ def render(t):
         g = np.exp(-(((XX[ya:yb, xa:xb] - mx) ** 2 + (YY[ya:yb, xa:xb] - my) ** 2) / (2 * rad * rad)))
         img[ya:yb, xa:xb] += (g * lum * 0.9 * gain)[..., None] * np.array((1.0, 0.95, 0.85), f32)
 
+    sparks(img, cam, t - TL, 1.4)
+    sparks(img, cam, (t - (TL + BOUNCES[1][0])) * 0.9, 0.7)
+
     # ----- palet (au premier plan) -----
     ppx, ppy, pz = cam.project(C)
     half = int(1.35 * 1.06 / (pz * TANH) * H / 2) + 6
@@ -351,7 +397,9 @@ def render(t):
     bloom = cv2.GaussianBlur(bright, (0, 0), 10 * scale)
     bloom2 = cv2.GaussianBlur(bright, (0, 0), 28 * scale)
     bl = cv2.resize(bloom * 0.9 + bloom2 * 0.9, (W, H), interpolation=cv2.INTER_CUBIC)
-    img = img + bl
+    tiny = cv2.resize(small, (W // 8, H // 8), interpolation=cv2.INTER_AREA)
+    streak = cv2.GaussianBlur(np.maximum(tiny - 1.0, 0), (0, 0), sigmaX=35 * scale, sigmaY=0.8)
+    img = img + bl + cv2.resize(streak, (W, H), interpolation=cv2.INTER_CUBIC) * 0.7
     a, b_, c_, d_, e_ = 2.51, 0.03, 2.43, 0.59, 0.14
     img = np.clip((img * (a * img + b_)) / (img * (c_ * img + d_) + e_), 0, 1)  # ACES
     vig = 1 - 0.55 * (((XX / W - 0.5) * 1.5) ** 2 + ((YY / H - 0.5) * 1.5) ** 2)
@@ -362,23 +410,37 @@ def render(t):
     return (np.clip(img, 0, 1) * 255).astype(np.uint8)
 
 
+def frame(t):
+    """Flou de mouvement (3 échantillons) pendant la chute et les rebonds."""
+    if T0 - 0.05 < t < TL + 0.7:
+        acc = sum(render(t + o).astype(np.float32) for o in (-0.25 / FPS, 0.0, 0.25 / FPS)) / 3
+        return acc.astype(np.uint8)
+    return render(t)
+
+
 if args.still:
     for tv in [float(x) for x in args.still.split(',')]:
         out = f'/tmp/still_{tv:.2f}.png'
-        cv2.imwrite(out, cv2.cvtColor(render(tv), cv2.COLOR_RGB2BGR))
+        cv2.imwrite(out, cv2.cvtColor(frame(tv), cv2.COLOR_RGB2BGR))
         print(out)
 else:
+    import os
     total = int(DUR * FPS)
-    ff = subprocess.Popen(
-        ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}',
-         '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18',
-         '-pix_fmt', 'yuv420p', '-movflags', '+faststart', args.out],
-        stdin=subprocess.PIPE,
-    )
+    fdir = args.frames or '/tmp/splash_frames'
+    os.makedirs(fdir, exist_ok=True)
     for k in range(total):
-        ff.stdin.write(render(k / FPS).tobytes())
+        path = f'{fdir}/f{k:04d}.jpg'
+        if os.path.exists(path):
+            continue  # reprise après interruption
+        img = cv2.cvtColor(frame(k / FPS), cv2.COLOR_RGB2BGR)
+        cv2.imwrite(path + '.tmp.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 97])
+        os.replace(path + '.tmp.jpg', path)
         if k % 10 == 0:
             print(f'{k}/{total}', flush=True)
-    ff.stdin.close()
-    ff.wait()
+    subprocess.run(
+        ['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{fdir}/f%04d.jpg',
+         '-vf', 'hqdn3d=2:2:4:4', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20',
+         '-pix_fmt', 'yuv420p', '-movflags', '+faststart', args.out],
+        check=True,
+    )
     print('ok', args.out)

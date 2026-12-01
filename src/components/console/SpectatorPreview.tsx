@@ -6,10 +6,10 @@ import { useMatchStore } from '@/store/matchStore';
 export function SpectatorPreview({ now }: { now: number }) {
   const live = useMatchStore((s) => s.live);
   return (
-    <Card title="Aperçu écran spectateur · live" className="min-w-0">
-      <div className="mx-auto aspect-video max-h-[190px] overflow-hidden rounded-md border border-line">
+    <Card title="Écran public · aperçu live" className="shrink-0">
+      <div className="aspect-video w-full overflow-hidden rounded-md border border-line">
         <ScaledStage>
-          <SpectatorScreen live={live} now={now} />
+          <SpectatorScreen live={live} now={now} withVideo={false} />
         </ScaledStage>
       </div>
     </Card>

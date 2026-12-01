@@ -1,20 +1,32 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { addToClock, pauseClock, setClock, startClock } from '@/lib/clock';
-import { changeFouls, changeScore, type TeamIndex } from '@/lib/match';
-import type { LiveState, MatchConfig } from '@/lib/types';
+import { CAUCUS_SECONDS, changeFouls, changeScore, type TeamIndex } from '@/lib/match';
+import type { ImproInfo, ImproNature, LiveState, MatchConfig } from '@/lib/types';
+
+const CAUCUS_LABEL = 'Caucus';
+
+const emptyImpro = (): ImproInfo => ({
+  nature: null,
+  startingTeam: null,
+  title: '',
+  players: null,
+  durationSeconds: null,
+});
 
 export const initialLive = (config?: MatchConfig): LiveState => ({
   teams: [
     {
       name: config?.teams[0].name ?? 'Équipe A',
       color: config?.teams[0].color ?? '#ff5d73',
+      logo: config?.teams[0].logo,
       score: 0,
       fouls: 0,
     },
     {
       name: config?.teams[1].name ?? 'Équipe B',
       color: config?.teams[1].color ?? '#3ea6ff',
+      logo: config?.teams[1].logo,
       score: 0,
       fouls: 0,
     },
@@ -30,6 +42,12 @@ export const initialLive = (config?: MatchConfig): LiveState => ({
   },
   message: null,
   surprise: false,
+  timerLabel: null,
+  impro: emptyImpro(),
+  cardEnabled: config?.improCard ?? true,
+  cardVisible: false,
+  matchName: config?.name ?? 'Match d’improvisation',
+  intro: null,
 });
 
 interface MatchState {
@@ -43,12 +61,20 @@ interface MatchState {
   toggleTimerRun: () => void;
   addTime: (seconds: number) => void;
   setTimer: (seconds: number) => void;
+  startCaucus: () => void;
   setHalftimeDuration: (seconds: number) => void;
   toggleHalftime: () => void;
   stopHalftime: () => void;
   showMessage: (text: string, seconds: number) => void;
   clearMessage: () => void;
   toggleSurprise: () => void;
+  setNature: (nature: ImproNature | null) => void;
+  setStartingTeam: (team: 0 | 1 | null) => void;
+  setImproTitle: (title: string) => void;
+  setPlayers: (players: number | null) => void;
+  toggleCardEnabled: () => void;
+  setCardVisible: (visible: boolean) => void;
+  launchIntro: () => void;
   stopClocksIfElapsed: (now: number) => void;
 }
 
@@ -57,6 +83,7 @@ export const useMatchStore = create<MatchState>()(
     (set) => {
       const patch = (fn: (l: LiveState) => Partial<LiveState>) =>
         set((s) => ({ live: { ...s.live, ...fn(s.live) } }));
+      const patchImpro = (p: Partial<ImproInfo>) => patch((l) => ({ impro: { ...l.impro, ...p } }));
       return {
         live: initialLive(),
         loadConfig: (config) => set({ live: initialLive(config) }),
@@ -66,7 +93,8 @@ export const useMatchStore = create<MatchState>()(
           })),
         addPoint: (i, d) => patch((l) => ({ teams: changeScore(l.teams, i, d) })),
         addFoul: (i, d) => patch((l) => ({ teams: changeFouls(l.teams, i, d) })),
-        selectCategory: (category) => patch(() => ({ category })),
+        // Choisir une catégorie affiche la carte d'improvisation jusqu'au lancement du chrono.
+        selectCategory: (category) => patch(() => ({ category, cardVisible: category !== null })),
         toggleTimerEnabled: () =>
           patch((l) => ({
             timerEnabled: !l.timerEnabled,
@@ -75,14 +103,28 @@ export const useMatchStore = create<MatchState>()(
         toggleTimerRun: () =>
           patch((l) => {
             const now = Date.now();
-            return {
-              timer:
-                l.timer.startedAt === null ? startClock(l.timer, now) : pauseClock(l.timer, now),
-            };
+            if (l.timer.startedAt !== null) return { timer: pauseClock(l.timer, now) };
+            const started = startClock(l.timer, now);
+            if (started === l.timer) return {};
+            // Le chrono d'improvisation (pas le caucus) fait disparaître la carte.
+            return l.timerLabel === CAUCUS_LABEL
+              ? { timer: started }
+              : { timer: started, cardVisible: false };
           }),
         addTime: (seconds) =>
           patch((l) => ({ timer: addToClock(l.timer, seconds * 1000, Date.now()) })),
-        setTimer: (seconds) => patch((l) => ({ timer: setClock(l.timer, seconds * 1000) })),
+        setTimer: (seconds) =>
+          patch((l) => ({
+            timer: setClock(l.timer, seconds * 1000),
+            timerLabel: null,
+            impro: { ...l.impro, durationSeconds: seconds },
+          })),
+        startCaucus: () =>
+          patch((l) => ({
+            timerEnabled: true,
+            timer: startClock(setClock(l.timer, CAUCUS_SECONDS * 1000), Date.now()),
+            timerLabel: CAUCUS_LABEL,
+          })),
         setHalftimeDuration: (seconds) =>
           patch((l) => ({
             halftime: {
@@ -107,11 +149,18 @@ export const useMatchStore = create<MatchState>()(
           patch(() => ({ message: { text, endsAt: Date.now() + seconds * 1000 } })),
         clearMessage: () => patch(() => ({ message: null })),
         toggleSurprise: () => patch((l) => ({ surprise: !l.surprise })),
+        setNature: (nature) =>
+          patchImpro({ nature, ...(nature !== 'comparee' ? { startingTeam: null } : {}) }),
+        setStartingTeam: (startingTeam) => patchImpro({ startingTeam }),
+        setImproTitle: (title) => patchImpro({ title }),
+        setPlayers: (players) => patchImpro({ players }),
+        toggleCardEnabled: () => patch((l) => ({ cardEnabled: !l.cardEnabled })),
+        setCardVisible: (cardVisible) => patch(() => ({ cardVisible })),
+        launchIntro: () => patch(() => ({ intro: { startedAt: Date.now() } })),
         stopClocksIfElapsed: (now) =>
           set((s) => {
             const { timer, halftime } = s.live;
-            const timerDone =
-              timer.startedAt !== null && now - timer.startedAt >= timer.remainingMs;
+            const timerDone = timer.startedAt !== null && now - timer.startedAt >= timer.remainingMs;
             const halfDone =
               halftime.startedAt !== null && now - halftime.startedAt >= halftime.remainingMs;
             if (!timerDone && !halfDone) return s;
@@ -127,16 +176,20 @@ export const useMatchStore = create<MatchState>()(
     },
     {
       name: 'impro-live',
-      // Reprise après crash : les chronos redémarrent en pause, rien n'est perdu côté scores.
+      // Reprise après crash : chronos en pause, intro non rejouée, champs ajoutés par les mises à jour complétés.
       merge: (persisted, current) => {
         const live = (persisted as Partial<MatchState> | undefined)?.live;
         if (!live) return current;
+        const base = initialLive();
         return {
           ...current,
           live: {
+            ...base,
             ...live,
+            impro: { ...base.impro, ...live.impro },
             timer: { ...live.timer, startedAt: null },
             halftime: { ...live.halftime, startedAt: null },
+            intro: null,
           },
         };
       },

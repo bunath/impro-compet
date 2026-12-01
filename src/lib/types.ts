@@ -4,6 +4,8 @@ export interface Team {
   id: Id;
   name: string;
   color: string;
+  /** Logo optionnel (image PNG en data URL, ≤ 256 px). */
+  logo?: string;
 }
 export interface Category {
   id: Id;
@@ -44,6 +46,8 @@ export interface MatchConfig {
   timePresets: TimePreset[];
   halftimeSeconds: number;
   messagePresets: MessagePreset[];
+  /** Option : carte d'improvisation affichée au public quand une catégorie est choisie. */
+  improCard: boolean;
   updatedAt: number;
 }
 
@@ -59,12 +63,26 @@ export interface HalftimeClock extends Clock {
 export interface LiveTeam {
   name: string;
   color: string;
+  logo?: string;
   score: number;
   fouls: number;
 }
 export interface LiveMessage {
   text: string;
   endsAt: number;
+}
+
+export type ImproNature = 'comparee' | 'mixte';
+
+/** Informations de l'improvisation en cours (carte affichée au public). */
+export interface ImproInfo {
+  nature: ImproNature | null;
+  /** En comparée : équipe qui commence (en mixte, les deux équipes jouent ensemble). */
+  startingTeam: 0 | 1 | null;
+  title: string;
+  players: number | null;
+  /** Durée annoncée (secondes), mémorisée quand un pré-réglage de temps est choisi. */
+  durationSeconds: number | null;
 }
 
 /** État temps réel partagé entre la régie et la vue spectateur. */
@@ -76,6 +94,22 @@ export interface LiveState {
   halftime: HalftimeClock;
   message: LiveMessage | null;
   surprise: boolean;
+  /** Libellé du chrono (ex. « Caucus »). */
+  timerLabel: string | null;
+  impro: ImproInfo;
+  cardEnabled: boolean;
+  cardVisible: boolean;
+  matchName: string;
+  /** Déclenche l'intro « c'est parti » côté public. */
+  intro: { startedAt: number } | null;
+}
+
+/** Résumé d'un pack (liste des packs en ligne). */
+export interface PackSummary {
+  id: string;
+  name: string;
+  description: string;
+  version: number;
 }
 
 export interface MatchExport {

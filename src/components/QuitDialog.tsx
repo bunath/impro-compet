@@ -52,12 +52,7 @@ export function QuitDialog() {
           >
             Enregistrer la configuration et quitter
           </Button>
-          <Button
-            variant="danger"
-            size="lg"
-            icon={<LogOut size={15} />}
-            onClick={() => void run(async () => {})}
-          >
+          <Button variant="danger" size="lg" icon={<LogOut size={15} />} onClick={() => void run(async () => {})}>
             Quitter sans enregistrer
           </Button>
           <Button variant="ghost" size="lg" onClick={() => setOpen(false)}>

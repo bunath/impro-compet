@@ -1,97 +1,93 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { formatClock, remainingMs } from '@/lib/clock';
-import { displayScore } from '@/lib/match';
-import type { LiveState, LiveTeam } from '@/lib/types';
+import { CAUCUS_SECONDS } from '@/lib/match';
+import { remainingMs } from '@/lib/clock';
+import type { LiveState } from '@/lib/types';
+import { AmbientLights } from './AmbientLights';
+import { ClockDisplay } from './ClockDisplay';
+import { HalftimeView } from './HalftimeView';
+import { ImproCard } from './ImproCard';
+import { IntroOverlay } from './IntroOverlay';
+import { MessageBanner } from './MessageBanner';
+import { TeamBlock } from './TeamBlock';
 
-function TeamBlock({ team, surprise }: { team: LiveTeam; surprise: boolean }) {
-  const score = displayScore(team.score, surprise);
-  const penalty = team.fouls > 0 && team.fouls % 3 === 0 ? 3 : team.fouls % 3;
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-8">
-      <h2 className="max-w-[820px] truncate text-[96px] font-bold uppercase leading-none tracking-tight">
-        {team.name}
-      </h2>
-      <div className="h-1.5 w-40 rounded-full" style={{ background: team.color }} />
-      <AnimatePresence mode="popLayout">
-        <motion.div
-          key={score}
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="font-display text-[440px] leading-[0.85]"
-        >
-          {score}
-        </motion.div>
-      </AnimatePresence>
-      <div className="flex items-center gap-3" aria-label={`${team.fouls} fautes`}>
-        {[0, 1, 2].map((k) => (
-          <span
-            key={k}
-            className={`h-7 w-7 rounded-full border-[3px] ${penalty > k ? 'border-red-500 bg-red-500' : 'border-white/25'}`}
-          />
-        ))}
-        <span className="ml-3 text-4xl font-semibold text-white/60">
-          {team.fouls} faute{team.fouls > 1 ? 's' : ''}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/** Rendu pur (1920×1080) : fenêtre spectateur ET aperçu de la régie. */
-export function SpectatorScreen({ live, now }: { live: LiveState; now: number }) {
+/** Rendu pur 1920×1080 : fenêtre spectateur ET aperçu de la régie (`withVideo` = false dans l'aperçu). */
+export function SpectatorScreen({
+  live,
+  now,
+  withVideo = true,
+}: {
+  live: LiveState;
+  now: number;
+  withVideo?: boolean;
+}) {
   const message = live.message && live.message.endsAt > now ? live.message : null;
   const [a, b] = live.teams;
+  const timerMs = remainingMs(live.timer, now);
+  const cardUp = live.cardEnabled && live.cardVisible && live.category !== null;
+
+  // Barre de progression : durée annoncée, ou 20 s pendant un caucus.
+  const total =
+    live.timerLabel === 'Caucus'
+      ? CAUCUS_SECONDS * 1000
+      : live.impro.durationSeconds !== null
+        ? live.impro.durationSeconds * 1000
+        : 0;
+  const ratio = total > 0 ? Math.min(1, timerMs / total) : 0;
 
   return (
-    <div className="relative h-full w-full bg-[#07080c] text-white">
-      <div className="flex h-[150px] items-center justify-between border-b border-white/10 px-20">
-        <div className="text-4xl font-semibold uppercase tracking-[0.2em] text-amber-400">
-          {live.category ?? ''}
-        </div>
-        {live.timerEnabled && (
-          <div className="font-display text-[110px] leading-none">
-            {formatClock(remainingMs(live.timer, now))}
-          </div>
-        )}
-      </div>
+    <div className="relative h-full w-full overflow-hidden bg-[#07080c] text-white">
+      <AmbientLights colors={[a.color, b.color]} />
 
-      <div className="flex h-[930px] items-stretch px-16">
-        <TeamBlock team={a} surprise={live.surprise} />
-        <div className="my-24 w-px bg-white/10" />
-        <TeamBlock team={b} surprise={live.surprise} />
-      </div>
+      <motion.div
+        className="relative h-full w-full"
+        animate={{ opacity: cardUp ? 0.25 : 1, scale: cardUp ? 0.97 : 1 }}
+        transition={{ duration: 0.5 }}
+      >
+        <div className="relative flex h-[150px] items-center justify-between border-b border-white/10 px-20">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={live.category ?? 'none'}
+              initial={{ opacity: 0, x: -40 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 40 }}
+              transition={{ duration: 0.3 }}
+              className="text-4xl font-semibold uppercase tracking-[0.2em] text-amber-400"
+            >
+              {live.category ?? ''}
+            </motion.div>
+          </AnimatePresence>
+          {live.timerEnabled && (
+            <ClockDisplay ms={timerMs} running={live.timer.startedAt !== null} label={live.timerLabel} />
+          )}
+          {live.timerEnabled && total > 0 && (
+            <div
+              className="absolute bottom-0 left-0 h-[6px] bg-amber-400"
+              style={{
+                width: `${ratio * 100}%`,
+                background: timerMs <= 10000 && live.timer.startedAt !== null ? '#f87171' : '#fbbf24',
+                boxShadow: '0 0 24px rgba(251,191,36,0.6)',
+              }}
+            />
+          )}
+        </div>
+
+        <div className="flex h-[930px] items-stretch px-16">
+          <TeamBlock team={a} index={0} surprise={live.surprise} now={now} />
+          <div className="my-24 w-px bg-white/10" />
+          <TeamBlock team={b} index={1} surprise={live.surprise} now={now} />
+        </div>
+      </motion.div>
+
+      <ImproCard visible={cardUp} info={live.impro} category={live.category} teams={live.teams} />
 
       <AnimatePresence>
         {live.halftime.active && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 z-10 grid place-items-center bg-[#07080c]"
-          >
-            <div className="text-center">
-              <p className="text-[72px] font-semibold uppercase tracking-[0.3em] text-amber-400">
-                Mi-temps
-              </p>
-              <p className="font-display text-[400px] leading-none">
-                {formatClock(remainingMs(live.halftime, now))}
-              </p>
-            </div>
-          </motion.div>
+          <HalftimeView ms={remainingMs(live.halftime, now)} total={live.halftime.durationMs} />
         )}
-        {message && (
-          <motion.div
-            initial={{ y: 200, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 200, opacity: 0 }}
-            className="absolute inset-x-0 bottom-0 z-20 bg-amber-400 px-24 py-12 text-center text-[88px] font-bold uppercase leading-tight tracking-tight text-black"
-          >
-            {message.text}
-          </motion.div>
-        )}
+        {message && <MessageBanner key={message.endsAt} text={message.text} />}
       </AnimatePresence>
+
+      <IntroOverlay intro={live.intro} matchName={live.matchName} now={now} withVideo={withVideo} />
     </div>
   );
 }

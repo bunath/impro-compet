@@ -1,15 +1,8 @@
 import { PACKS_BASE_URL } from '@/lib/config';
 import { logger } from '@/lib/logger';
 import { isTauri } from '@/lib/tauri';
-import type { ResourcePack } from '@/lib/types';
+import type { PackSummary, ResourcePack } from '@/lib/types';
 import { useLibraryStore } from '@/store/libraryStore';
-
-export interface PackSummary {
-  id: string;
-  name: string;
-  description: string;
-  version: number;
-}
 
 async function get(file: string): Promise<Response> {
   const url = `${PACKS_BASE_URL}/${file}`;
@@ -26,7 +19,9 @@ async function get(file: string): Promise<Response> {
 }
 
 export async function listPacks(): Promise<PackSummary[]> {
-  return (await get('index.json')).json() as Promise<PackSummary[]>;
+  const index = (await (await get('index.json')).json()) as PackSummary[];
+  useLibraryStore.getState().setPackIndex(index);
+  return index;
 }
 
 /** Télécharge un pack avec progression (0..1). */

@@ -1,7 +1,7 @@
 {
   "id": "base",
   "name": "Pack de base",
-  "version": 2,
+  "version": 3,
   "description": "Catégories du bréviaire du match d’improvisation (LIDY), temps et messages classiques.",
   "categories": [
     {
@@ -144,11 +144,6 @@
     }
   ],
   "timePresets": [
-    {
-      "id": "base-t20",
-      "label": "0:20 caucus",
-      "seconds": 20
-    },
     {
       "id": "base-t30",
       "label": "0:30",

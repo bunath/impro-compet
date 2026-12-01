@@ -23,6 +23,8 @@ jobs:
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
@@ -35,6 +37,33 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       - run: pnpm install --no-frozen-lockfile
+      - name: Vérifier que la version correspond au tag
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          for f in package.json src-tauri/tauri.conf.json; do
+            V=$(node -p "require('./$f').version")
+            if [ "$V" != "$VERSION" ]; then echo "::error::$f est en $V, le tag est v$VERSION"; exit 1; fi
+          done
+      - name: Construire les notes de version
+        id: notes
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          FILE="release-notes/$VERSION.md"
+          if [ -f "$FILE" ]; then
+            cp "$FILE" /tmp/notes.md
+          else
+            echo "::warning::$FILE absent : notes générées depuis les commits"
+            PREV=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+            RANGE=${PREV:+$PREV..}${GITHUB_REF_NAME}
+            { echo "## Impro Régie $VERSION"; echo; git log "$RANGE" --no-merges --pretty='- %s'; } > /tmp/notes.md
+          fi
+          {
+            echo 'body<<EOF_NOTES'
+            cat /tmp/notes.md
+            echo 'EOF_NOTES'
+          } >> "$GITHUB_OUTPUT"
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -43,5 +72,6 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: 'Impro Régie ${{ github.ref_name }}'
+          releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: false
           args: ${{ matrix.args }} --config src-tauri/tauri.release.conf.json

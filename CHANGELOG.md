@@ -1,0 +1,24 @@
+# Changelog
+
+Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnage [SemVer](https://semver.org/lang/fr/).
+
+## [1.0.0] — 2026-12-01
+
+Première version stable. Détail complet dans [`release-notes/1.0.0.md`](release-notes/1.0.0.md).
+
+### Ajouté
+- Régie de match : chrono (dont caucus 20 s), mi-temps, points, fautes avec pénalité automatique à la 3ᵉ, catégories, messages spéciaux, mode surprise, aperçu live.
+- Panneau « Improvisation » : nature comparée (équipe qui commence) ou mixte (ensemble), titre, nombre de joueurs.
+- Carte d'improvisation optionnelle affichée au public jusqu'au lancement du chrono.
+- Écran public sur fenêtre séparée (plein écran), synchronisé en temps réel, avec animations avancées.
+- Bouton « Lancer le match » : intro vidéo + nom du match + « C'est parti ! » côté public.
+- Raccourcis clavier avec aide intégrée (`?`).
+- Préparation du match : équipes (couleur et logo optionnels), catégories, temps, mi-temps, messages.
+- Pack de base (23 catégories du bréviaire LIDY) et packs téléchargés depuis GitHub, avec cache hors-ligne.
+- Export / import JSON, confirmation à la fermeture, reprise après plantage.
+- Vidéo de démarrage (palet 3D).
+- Mises à jour de l'application depuis l'accueil : bouton, notes de version, installation automatique désactivable (jamais en préparation ni en match).
+- CI (lint, typecheck, tests, format, génération du lockfile), workflows de build et de release (notes lues dans `release-notes/`).
+
+## [0.1.0] — 2026-11-26
+- Prototype initial.

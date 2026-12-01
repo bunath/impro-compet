@@ -6,6 +6,9 @@ export type Teams = [LiveTeam, LiveTeam];
 /** Une pénalité (+1 point à l'adversaire) tous les 3 fautes. */
 export const FOULS_PER_PENALTY = 3;
 
+/** Durée du chrono de caucus (concertation des équipes). */
+export const CAUCUS_SECONDS = 20;
+
 export const opponent = (i: TeamIndex): TeamIndex => (i === 0 ? 1 : 0);
 
 const mapTeams = (teams: Teams, fn: (t: LiveTeam, i: TeamIndex) => LiveTeam): Teams => [

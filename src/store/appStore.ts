@@ -9,6 +9,9 @@ interface AppState {
   // persisté
   firstRunDone: boolean;
   completeFirstRun: () => void;
+  /** Recherche et installation automatiques des mises à jour (jamais en préparation ni en match). */
+  autoUpdate: boolean;
+  setAutoUpdate: (on: boolean) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -18,7 +21,12 @@ export const useAppStore = create<AppState>()(
       go: (screen) => set({ screen }),
       firstRunDone: false,
       completeFirstRun: () => set({ firstRunDone: true }),
+      autoUpdate: true,
+      setAutoUpdate: (autoUpdate) => set({ autoUpdate }),
     }),
-    { name: 'impro-app', partialize: ({ firstRunDone }) => ({ firstRunDone }) },
+    {
+      name: 'impro-app',
+      partialize: ({ firstRunDone, autoUpdate }) => ({ firstRunDone, autoUpdate }),
+    },
   ),
 );
