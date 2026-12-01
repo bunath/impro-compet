@@ -8,6 +8,7 @@
 5. Créer et pousser le tag : `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 Le workflow « Release » :
+
 - refuse de continuer si `package.json` ou `tauri.conf.json` n'ont pas la version du tag ;
 - construit les notes depuis `release-notes/X.Y.Z.md` (à défaut : liste des commits depuis le tag précédent) ;
 - construit Windows / macOS / Linux, publie la release GitHub avec ces notes et le fichier `latest.json` des mises à jour.

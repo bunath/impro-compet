@@ -12,7 +12,10 @@ type Status = 'ready' | 'update' | 'new';
 const BADGES: Record<Status, { text: (v: number) => string; className: string }> = {
   ready: { text: () => 'Téléchargé · disponible hors-ligne', className: 'text-ok' },
   update: { text: (v) => `Mise à jour disponible (v${v})`, className: 'text-accent' },
-  new: { text: () => 'Première fois : téléchargement requis (connexion Internet)', className: 'text-muted' },
+  new: {
+    text: () => 'Première fois : téléchargement requis (connexion Internet)',
+    className: 'text-muted',
+  },
 };
 
 export function PacksPage() {
@@ -31,10 +34,18 @@ export function PacksPage() {
 
   const fallback: PackSummary[] = cachedIndex.length
     ? cachedIndex
-    : [{ id: BASE_PACK.id, name: BASE_PACK.name, description: BASE_PACK.description, version: BASE_PACK.version }];
+    : [
+        {
+          id: BASE_PACK.id,
+          name: BASE_PACK.name,
+          description: BASE_PACK.description,
+          version: BASE_PACK.version,
+        },
+      ];
   const list = online ?? (offline ? fallback : null);
 
-  const localOf = (id: string): ResourcePack | undefined => cache[id] ?? (id === 'base' ? BASE_PACK : undefined);
+  const localOf = (id: string): ResourcePack | undefined =>
+    cache[id] ?? (id === 'base' ? BASE_PACK : undefined);
   const statusOf = (p: PackSummary): Status => {
     const local = localOf(p.id);
     if (!local) return 'new';
@@ -45,7 +56,10 @@ export function PacksPage() {
     setError(null);
     try {
       const status = statusOf(p);
-      const pack = status === 'ready' ? localOf(p.id)! : await downloadPack(p.id, (ratio) => setProgress({ id: p.id, ratio }));
+      const pack =
+        status === 'ready'
+          ? localOf(p.id)!
+          : await downloadPack(p.id, (ratio) => setProgress({ id: p.id, ratio }));
       useLibraryStore.getState().setPack(pack);
       useLibraryStore.getState().setConfig(configFromPack(pack));
       useAppStore.getState().go('setup');
@@ -78,14 +92,20 @@ export function PacksPage() {
                     {p.name} <span className="text-xs font-normal text-muted">v{p.version}</span>
                   </p>
                   <p className="text-xs text-muted">{p.description}</p>
-                  <p className={`mt-1 text-[11px] font-medium ${badge.className}`}>{badge.text(p.version)}</p>
+                  <p className={`mt-1 text-[11px] font-medium ${badge.className}`}>
+                    {badge.text(p.version)}
+                  </p>
                 </div>
                 <Button
                   variant="primary"
                   disabled={progress !== null || (offline && status !== 'ready')}
                   onClick={() => void pick(p)}
                 >
-                  {status === 'ready' ? 'Choisir' : status === 'update' ? 'Mettre à jour' : 'Télécharger'}
+                  {status === 'ready'
+                    ? 'Choisir'
+                    : status === 'update'
+                      ? 'Mettre à jour'
+                      : 'Télécharger'}
                 </Button>
               </div>
               {progress?.id === p.id && (

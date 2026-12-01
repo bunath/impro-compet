@@ -48,12 +48,25 @@ export function ConsolePage() {
           onChange={useMatchStore.getState().toggleSurprise}
           label={surprise ? 'Surprise : points masqués' : 'Mode surprise'}
         />
-        <Toggle checked={cardEnabled} onChange={useMatchStore.getState().toggleCardEnabled} label="Carte d’impro" />
+        <Toggle
+          checked={cardEnabled}
+          onChange={useMatchStore.getState().toggleCardEnabled}
+          label="Carte d’impro"
+        />
         <div className="ml-auto flex items-center gap-2">
-          <Button size="sm" variant="primary" icon={<Play size={13} />} onClick={() => void launchMatch()}>
+          <Button
+            size="sm"
+            variant="primary"
+            icon={<Play size={13} />}
+            onClick={() => void launchMatch()}
+          >
             Lancer le match
           </Button>
-          <Button size="sm" icon={<ExternalLink size={13} />} onClick={() => void openSpectatorWindow()}>
+          <Button
+            size="sm"
+            icon={<ExternalLink size={13} />}
+            onClick={() => void openSpectatorWindow()}
+          >
             Écran spectateur
           </Button>
           <Button size="sm" icon={<Download size={13} />} onClick={() => void exportCurrentMatch()}>
@@ -62,7 +75,11 @@ export function ConsolePage() {
           <Button size="sm" icon={<Keyboard size={13} />} onClick={toggleHelp}>
             Raccourcis
           </Button>
-          <Button size="sm" icon={<Settings2 size={13} />} onClick={() => useAppStore.getState().go('setup')}>
+          <Button
+            size="sm"
+            icon={<Settings2 size={13} />}
+            onClick={() => useAppStore.getState().go('setup')}
+          >
             Préparation
           </Button>
         </div>

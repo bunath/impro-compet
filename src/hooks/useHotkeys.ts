@@ -22,7 +22,8 @@ export function useHotkeys(messages: MessagePreset[], toggleHelp: () => void) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable))
+        return;
       if (e.ctrlKey || e.metaKey) return;
       const m = useMatchStore.getState();
       const delta = e.shiftKey ? -1 : 1;

@@ -57,14 +57,19 @@ export function SpectatorScreen({
             </motion.div>
           </AnimatePresence>
           {live.timerEnabled && (
-            <ClockDisplay ms={timerMs} running={live.timer.startedAt !== null} label={live.timerLabel} />
+            <ClockDisplay
+              ms={timerMs}
+              running={live.timer.startedAt !== null}
+              label={live.timerLabel}
+            />
           )}
           {live.timerEnabled && total > 0 && (
             <div
               className="absolute bottom-0 left-0 h-[6px] bg-amber-400"
               style={{
                 width: `${ratio * 100}%`,
-                background: timerMs <= 10000 && live.timer.startedAt !== null ? '#f87171' : '#fbbf24',
+                background:
+                  timerMs <= 10000 && live.timer.startedAt !== null ? '#f87171' : '#fbbf24',
                 boxShadow: '0 0 24px rgba(251,191,36,0.6)',
               }}
             />

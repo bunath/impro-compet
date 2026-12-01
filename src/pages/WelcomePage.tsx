@@ -33,15 +33,30 @@ export function WelcomePage() {
         <p className="text-muted">Choisis comment démarrer ton match.</p>
       </header>
       <div className="grid grid-cols-2 gap-2.5">
-        <Tile icon={<FilePlus2 />} title="Base vierge" hint="Tout configurer à la main" onClick={() => start()} />
+        <Tile
+          icon={<FilePlus2 />}
+          title="Base vierge"
+          hint="Tout configurer à la main"
+          onClick={() => start()}
+        />
         <Tile
           icon={<Package />}
           title="Données de base"
           hint="Pack de ressources téléchargé"
           onClick={() => start(configFromPack(useLibraryStore.getState().pack ?? BASE_PACK))}
         />
-        <Tile icon={<PackageSearch />} title="Autre pack" hint="Packs disponibles en ligne" onClick={() => go('packs')} />
-        <Tile icon={<FolderOpen />} title="Importer un fichier" hint="Reprendre un export (.json)" onClick={() => void importLocal()} />
+        <Tile
+          icon={<PackageSearch />}
+          title="Autre pack"
+          hint="Packs disponibles en ligne"
+          onClick={() => go('packs')}
+        />
+        <Tile
+          icon={<FolderOpen />}
+          title="Importer un fichier"
+          hint="Reprendre un export (.json)"
+          onClick={() => void importLocal()}
+        />
       </div>
       {error && <p className="text-xs text-danger">{error}</p>}
       <UpdatesCard />

@@ -95,7 +95,9 @@ export function ImproCard({
                   {info.players} joueur{info.players > 1 ? 's' : ''}
                 </span>
               )}
-              {info.durationSeconds !== null && <span>Durée {formatClock(info.durationSeconds * 1000)}</span>}
+              {info.durationSeconds !== null && (
+                <span>Durée {formatClock(info.durationSeconds * 1000)}</span>
+              )}
             </motion.div>
           </motion.div>
         </motion.div>

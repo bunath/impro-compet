@@ -160,7 +160,8 @@ export const useMatchStore = create<MatchState>()(
         stopClocksIfElapsed: (now) =>
           set((s) => {
             const { timer, halftime } = s.live;
-            const timerDone = timer.startedAt !== null && now - timer.startedAt >= timer.remainingMs;
+            const timerDone =
+              timer.startedAt !== null && now - timer.startedAt >= timer.remainingMs;
             const halfDone =
               halftime.startedAt !== null && now - halftime.startedAt >= halftime.remainingMs;
             if (!timerDone && !halfDone) return s;
