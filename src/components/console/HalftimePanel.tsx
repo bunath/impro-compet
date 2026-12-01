@@ -16,7 +16,9 @@ export function HalftimePanel({ now }: { now: number }) {
       }
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-display text-3xl tabular-nums">{formatClock(remainingMs(h, now))}</span>
+        <span className="font-display text-3xl tabular-nums">
+          {formatClock(remainingMs(h, now))}
+        </span>
         <Button
           variant="primary"
           onClick={m.toggleHalftime}

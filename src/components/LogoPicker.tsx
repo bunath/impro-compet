@@ -44,7 +44,12 @@ export function LogoPicker({
         {value ? 'Changer le logo' : 'Logo (optionnel)'}
       </Button>
       {value && (
-        <Button size="sm" variant="danger" aria-label="Retirer le logo" onClick={() => onChange(undefined)}>
+        <Button
+          size="sm"
+          variant="danger"
+          aria-label="Retirer le logo"
+          onClick={() => onChange(undefined)}
+        >
           <X size={13} />
         </Button>
       )}

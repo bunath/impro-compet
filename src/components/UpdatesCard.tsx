@@ -51,7 +51,10 @@ export function UpdatesCard() {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold">Version installée : {APP_VERSION}</p>
-          <p className={`text-xs ${label.className}`} title={status === 'error' ? (error ?? undefined) : undefined}>
+          <p
+            className={`text-xs ${label.className}`}
+            title={status === 'error' ? (error ?? undefined) : undefined}
+          >
             {label.text(version)}
           </p>
         </div>
@@ -60,7 +63,12 @@ export function UpdatesCard() {
             Notes de version
           </Button>
           {status === 'available' ? (
-            <Button size="sm" variant="primary" icon={<Download size={13} />} onClick={() => void installUpdate()}>
+            <Button
+              size="sm"
+              variant="primary"
+              icon={<Download size={13} />}
+              onClick={() => void installUpdate()}
+            >
               Installer et redémarrer
             </Button>
           ) : (

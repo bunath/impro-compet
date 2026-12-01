@@ -20,7 +20,14 @@ export function HalftimeView({ ms, total }: { ms: number; total: number }) {
         transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
       >
         <svg width={780} height={780} viewBox="0 0 780 780" className="-rotate-90">
-          <circle cx={390} cy={390} r={R} stroke="rgba(255,255,255,0.08)" strokeWidth={18} fill="none" />
+          <circle
+            cx={390}
+            cy={390}
+            r={R}
+            stroke="rgba(255,255,255,0.08)"
+            strokeWidth={18}
+            fill="none"
+          />
           <circle
             cx={390}
             cy={390}
@@ -35,7 +42,9 @@ export function HalftimeView({ ms, total }: { ms: number; total: number }) {
           />
         </svg>
         <div className="absolute text-center">
-          <p className="text-[64px] font-semibold uppercase tracking-[0.35em] text-amber-400">Mi-temps</p>
+          <p className="text-[64px] font-semibold uppercase tracking-[0.35em] text-amber-400">
+            Mi-temps
+          </p>
           <p className="font-display text-[230px] leading-none">{formatClock(ms)}</p>
         </div>
       </motion.div>

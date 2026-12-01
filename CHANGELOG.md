@@ -7,6 +7,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le ve
 Première version stable. Détail complet dans [`release-notes/1.0.0.md`](release-notes/1.0.0.md).
 
 ### Ajouté
+
 - Régie de match : chrono (dont caucus 20 s), mi-temps, points, fautes avec pénalité automatique à la 3ᵉ, catégories, messages spéciaux, mode surprise, aperçu live.
 - Panneau « Improvisation » : nature comparée (équipe qui commence) ou mixte (ensemble), titre, nombre de joueurs.
 - Carte d'improvisation optionnelle affichée au public jusqu'au lancement du chrono.
@@ -21,4 +22,5 @@ Première version stable. Détail complet dans [`release-notes/1.0.0.md`](releas
 - CI (lint, typecheck, tests, format, génération du lockfile), workflows de build et de release (notes lues dans `release-notes/`).
 
 ## [0.1.0] — 2026-11-26
+
 - Prototype initial.

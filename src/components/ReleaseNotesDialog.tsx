@@ -22,8 +22,16 @@ export function ReleaseNotesDialog({ open, onClose }: { open: boolean; onClose: 
     ...n,
     tag: n.version === APP_VERSION ? 'installée' : undefined,
   }));
-  if (update.status === 'available' && update.version && !entries.some((e) => e.version === update.version)) {
-    entries.push({ version: update.version, body: update.notes ?? 'Aucune note fournie pour cette version.', tag: 'nouvelle' });
+  if (
+    update.status === 'available' &&
+    update.version &&
+    !entries.some((e) => e.version === update.version)
+  ) {
+    entries.push({
+      version: update.version,
+      body: update.notes ?? 'Aucune note fournie pour cette version.',
+      tag: 'nouvelle',
+    });
     entries.sort((a, b) => compareVersions(b.version, a.version));
   }
   const current =
@@ -33,7 +41,10 @@ export function ReleaseNotesDialog({ open, onClose }: { open: boolean; onClose: 
     entries[0];
 
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-[100] grid place-items-center bg-black/60 backdrop-blur-sm"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -47,7 +58,12 @@ export function ReleaseNotesDialog({ open, onClose }: { open: boolean; onClose: 
           <>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {entries.map((e) => (
-                <Button key={e.version} size="sm" active={e.version === current?.version} onClick={() => setPicked(e.version)}>
+                <Button
+                  key={e.version}
+                  size="sm"
+                  active={e.version === current?.version}
+                  onClick={() => setPicked(e.version)}
+                >
                   v{e.version}
                   {e.tag && <span className="text-[10px] opacity-70">· {e.tag}</span>}
                 </Button>

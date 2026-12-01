@@ -30,7 +30,10 @@ export function Markdown({ text }: { text: string }) {
             );
           case 'h3':
             return (
-              <h3 key={i} className="pt-2 text-[11px] font-semibold uppercase tracking-wider text-accent">
+              <h3
+                key={i}
+                className="pt-2 text-[11px] font-semibold uppercase tracking-wider text-accent"
+              >
                 {renderInline(b.inline)}
               </h3>
             );

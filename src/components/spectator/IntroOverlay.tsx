@@ -47,7 +47,12 @@ export function IntroOverlay({
         initial={{ opacity: 0, y: 50, filter: 'blur(18px)' }}
         animate={
           stage >= 1
-            ? { opacity: 1, y: stage === 2 ? -170 : 0, scale: stage === 2 ? 0.5 : 1, filter: 'blur(0px)' }
+            ? {
+                opacity: 1,
+                y: stage === 2 ? -170 : 0,
+                scale: stage === 2 ? 0.5 : 1,
+                filter: 'blur(0px)',
+              }
             : {}
         }
         transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }}

@@ -16,12 +16,22 @@ function TeamColumn({ index }: { index: TeamIndex }) {
         className="mx-3 mt-3 truncate bg-transparent text-center text-xl font-bold outline-none focus:text-accent"
       />
       <div className="flex flex-1 flex-col items-center justify-center gap-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">Points</span>
-        <Stepper big label="Point" value={team.score} onInc={() => m.addPoint(index, 1)} onDec={() => m.addPoint(index, -1)} />
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+          Points
+        </span>
+        <Stepper
+          big
+          label="Point"
+          value={team.score}
+          onInc={() => m.addPoint(index, 1)}
+          onDec={() => m.addPoint(index, -1)}
+        />
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
         <div>
-          <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted">Fautes</span>
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted">
+            Fautes
+          </span>
           <div className="mt-1 flex gap-1.5" aria-hidden>
             {[0, 1, 2].map((k) => (
               <span
@@ -31,7 +41,12 @@ function TeamColumn({ index }: { index: TeamIndex }) {
             ))}
           </div>
         </div>
-        <Stepper label="Faute" value={team.fouls} onInc={() => m.addFoul(index, 1)} onDec={() => m.addFoul(index, -1)} />
+        <Stepper
+          label="Faute"
+          value={team.fouls}
+          onInc={() => m.addFoul(index, 1)}
+          onDec={() => m.addFoul(index, -1)}
+        />
       </div>
     </div>
   );
@@ -39,7 +54,10 @@ function TeamColumn({ index }: { index: TeamIndex }) {
 
 export function TeamsPanel() {
   return (
-    <Card title="Équipes · 3 fautes = +1 point à l’adversaire" className="flex min-h-[300px] flex-1 flex-col">
+    <Card
+      title="Équipes · 3 fautes = +1 point à l’adversaire"
+      className="flex min-h-[300px] flex-1 flex-col"
+    >
       <div className="flex min-h-0 flex-1 gap-3">
         <TeamColumn index={0} />
         <TeamColumn index={1} />

@@ -17,10 +17,16 @@ export function Stepper({
   const btn = `grid place-items-center rounded-md border transition active:scale-90 ${big ? 'h-12 w-12' : 'h-9 w-9'}`;
   return (
     <div className="flex items-center gap-3">
-      <button aria-label={`${label} -1`} onClick={onDec} className={`${btn} border-line bg-panel hover:border-muted/50`}>
+      <button
+        aria-label={`${label} -1`}
+        onClick={onDec}
+        className={`${btn} border-line bg-panel hover:border-muted/50`}
+      >
         <Minus size={big ? 20 : 16} />
       </button>
-      <span className={`min-w-[2ch] text-center font-display ${big ? 'text-7xl' : 'text-2xl'}`}>{value}</span>
+      <span className={`min-w-[2ch] text-center font-display ${big ? 'text-7xl' : 'text-2xl'}`}>
+        {value}
+      </span>
       <button
         aria-label={`${label} +1`}
         onClick={onInc}

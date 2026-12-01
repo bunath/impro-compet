@@ -49,7 +49,12 @@ export function ImproPanel() {
           <p className="pb-1.5 text-xs text-muted">Les deux équipes jouent ensemble.</p>
         )}
         <div className="min-w-[160px] flex-1">
-          <Field label="Titre" value={impro.title} onChange={m.setImproTitle} placeholder="Titre de l’improvisation" />
+          <Field
+            label="Titre"
+            value={impro.title}
+            onChange={m.setImproTitle}
+            placeholder="Titre de l’improvisation"
+          />
         </div>
         <div className="w-20">
           <Field
