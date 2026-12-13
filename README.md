@@ -32,12 +32,11 @@ pnpm tauri dev       # ouvre l'app + la console DevTools ; les logs JS et Rust s
 ## Configuration
 
 - Packs de ressources : dossier `packs/` du repo (voir `docs/packs.md`), URL dans `src/lib/config.ts`. Le repo doit être public.
-- Auto-update : `pnpm tauri signer generate`, clé publique dans `src-tauri/tauri.release.conf.json`
-  (+ `OWNER/REPO` dans l'endpoint), clé privée dans les secrets GitHub `TAURI_SIGNING_PRIVATE_KEY(_PASSWORD)`.
+- Auto-update : `pnpm tauri signer generate`, clé publique et endpoint (`https://github.com/bunath/impro-compet/releases/latest/download/latest.json`) dans `src-tauri/tauri.release.conf.json`, clé privée dans les secrets GitHub `TAURI_SIGNING_PRIVATE_KEY(_PASSWORD)`.
   Publier = pousser un tag `vX.Y.Z`.
 
 Voir `docs/architecture.md`, `docs/packs.md` et `docs/web-spectator.md` (vue spectateur dans un navigateur, prévue).
 
 ## Versions
 
-Version actuelle : **1.0.0**. Notes de version : dossier [`release-notes/`](release-notes/) · historique : [`CHANGELOG.md`](CHANGELOG.md) · publication : [`docs/release.md`](docs/release.md).
+Version actuelle : **1.0.1**. Notes de version : dossier [`release-notes/`](release-notes/) · historique : [`CHANGELOG.md`](CHANGELOG.md) · publication : [`docs/release.md`](docs/release.md).

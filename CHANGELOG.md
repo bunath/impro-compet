@@ -2,6 +2,14 @@
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnage [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.1] — 2026-12-13
+
+Détail complet dans [`release-notes/1.0.1.md`](release-notes/1.0.1.md).
+
+### Corrigé
+
+- Vérification des mises à jour in-app : l'endpoint de l'updater pointait encore vers le placeholder `github.com/OWNER/REPO` (404). Il pointe désormais vers `github.com/bunath/impro-compet`.
+
 ## [1.0.0] — 2026-12-01
 
 Première version stable. Détail complet dans [`release-notes/1.0.0.md`](release-notes/1.0.0.md).
