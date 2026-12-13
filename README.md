@@ -39,4 +39,4 @@ Voir `docs/architecture.md`, `docs/packs.md` et `docs/web-spectator.md` (vue spe
 
 ## Versions
 
-Version actuelle : **1.0.1**. Notes de version : dossier [`release-notes/`](release-notes/) · historique : [`CHANGELOG.md`](CHANGELOG.md) · publication : [`docs/release.md`](docs/release.md).
+Version actuelle : **1.0.2**. Notes de version : dossier [`release-notes/`](release-notes/) · historique : [`CHANGELOG.md`](CHANGELOG.md) · publication : [`docs/release.md`](docs/release.md).

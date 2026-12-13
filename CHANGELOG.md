@@ -2,6 +2,14 @@
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnage [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.2] — 2026-12-13
+
+Détail complet dans [`release-notes/1.0.2.md`](release-notes/1.0.2.md).
+
+### Corrigé
+
+- Republication du correctif de la 1.0.1 : le tag `v1.0.1` avait été poussé depuis un `main` local pas à jour, il pointait sur l'ancien commit sans le correctif de l'endpoint de mise à jour. La 1.0.2 reprend exactement le même correctif, avec le bon tag.
+
 ## [1.0.1] — 2026-12-13
 
 Détail complet dans [`release-notes/1.0.1.md`](release-notes/1.0.1.md).
