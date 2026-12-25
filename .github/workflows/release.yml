@@ -75,3 +75,51 @@ jobs:
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: false
           args: ${{ matrix.args }} --config src-tauri/tauri.release.conf.json
+
+  # MSIX pour le Microsoft Store (prochaine version majeure, ex. 2.0.0).
+  # Build sans la config de release : sans clé ni endpoint, l'updater Tauri
+  # ne s'enregistre pas (voir src-tauri/src/lib.rs) et VITE_MSIX_STORE_BUILD
+  # adapte l'écran d'accueil. Le MSIX n'est pas signé : le Store le signe
+  # à la soumission. Identité (Name, Publisher) via les variables de dépôt
+  # MSIX_IDENTITY_NAME et MSIX_PUBLISHER (Partner Center, Product identity).
+  msix:
+    needs: release
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --no-frozen-lockfile
+      - name: Vérifier les variables d'identité MSIX
+        shell: bash
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+        run: |
+          if [ -z "$MSIX_IDENTITY_NAME" ] || [ -z "$MSIX_PUBLISHER" ]; then
+            echo "::error::Définir les variables de dépôt MSIX_IDENTITY_NAME et MSIX_PUBLISHER (Partner Center, Product identity)"
+            exit 1
+          fi
+      - name: Construire l'app (sans mise à jour intégrée)
+        env:
+          VITE_MSIX_STORE_BUILD: '1'
+        run: pnpm tauri build
+      - name: Construire le MSIX
+        shell: powershell
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          .\src-tauri\msix\build-msix.ps1 -Version $version -IdentityName $env:MSIX_IDENTITY_NAME -Publisher $env:MSIX_PUBLISHER
+      - name: Publier le MSIX dans la release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release upload "$GITHUB_REF_NAME" "src-tauri/target/msix/ImproRegie_${VERSION}_x64.msix" --clobber

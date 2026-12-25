@@ -3,13 +3,16 @@ import { isTauri } from '@/lib/tauri';
 import { useAppStore } from '@/store/appStore';
 import { useUpdateStore } from '@/store/updateStore';
 
+/** Build MSIX pour le Microsoft Store : les mises à jour sont gérées par le Store. */
+export const MSIX_STORE_BUILD = import.meta.env.VITE_MSIX_STORE_BUILD === '1';
+
 type PendingUpdate = Awaited<ReturnType<typeof import('@tauri-apps/plugin-updater').check>>;
 let pending: PendingUpdate = null;
 
 /** Recherche une mise à jour (lancement ou bouton de l'accueil). N'installe rien. */
 export async function checkForUpdates(): Promise<void> {
   const ui = useUpdateStore.getState();
-  if (!isTauri() || import.meta.env.DEV) {
+  if (!isTauri() || import.meta.env.DEV || MSIX_STORE_BUILD) {
     ui.set({ status: 'unavailable' });
     return;
   }

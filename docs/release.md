@@ -18,3 +18,17 @@ Dans l'application, l'accueil affiche la version installée, un bouton « Recher
 « mises à jour automatiques ».
 
 Pour un simple test d'installeurs sans signature : workflow « Build manuel » (Actions).
+
+## MSIX (Microsoft Store)
+
+Le workflow « Release » construit aussi un `.msix` (job `msix`, après le job `release`) et le
+publie dans la release GitHub, à côté du `.exe` et du `.msi`. Le MSIX est destiné au Microsoft
+Store, qui le signe à la soumission : il est donc produit non signé, sans aucun certificat.
+
+- Build sans la config de release : la mise à jour intégrée est désactivée (le Store met à jour
+  l'app) et l'écran d'accueil l'indique (`VITE_MSIX_STORE_BUILD=1`).
+- Identité du package : définir les variables de dépôt `MSIX_IDENTITY_NAME` et
+  `MSIX_PUBLISHER` avec les valeurs de Partner Center (Product identity :
+  Package/Identity/Name et Package/Identity/Publisher). Sans elles, le job échoue.
+- Visuels : les tuiles sont générées depuis `src-tauri/icons/app-icon.png` (1024x1024).
+- Le MSIX ne remplace pas le `.exe` : les deux sont publiés dans la même release.

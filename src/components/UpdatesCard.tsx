@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ReleaseNotesDialog } from '@/components/ReleaseNotesDialog';
 import { Button, Card, ProgressBar, Toggle } from '@/components/ui';
 import { APP_VERSION } from '@/lib/config';
-import { checkForUpdates, installUpdate } from '@/services/updater';
+import { checkForUpdates, installUpdate, MSIX_STORE_BUILD } from '@/services/updater';
 import { useAppStore } from '@/store/appStore';
 import { useUpdateStore, type UpdateStatus } from '@/store/updateStore';
 
@@ -15,7 +15,13 @@ const LABELS: Record<UpdateStatus, { text: (v: string | null) => string; classNa
   downloading: { text: () => 'Téléchargement de la mise à jour…', className: 'text-accent' },
   ready: { text: () => 'Redémarrage…', className: 'text-accent' },
   error: { text: () => 'Vérification impossible (hors-ligne ?)', className: 'text-danger' },
-  unavailable: { text: () => 'Indisponible en mode développement', className: 'text-muted' },
+  unavailable: {
+    text: () =>
+      MSIX_STORE_BUILD
+        ? 'Mises à jour gérées par le Microsoft Store'
+        : 'Indisponible en mode développement',
+    className: 'text-muted',
+  },
 };
 
 /**
@@ -38,14 +44,16 @@ export function UpdatesCard() {
     <Card
       title="Mises à jour"
       action={
-        <Toggle
-          checked={autoUpdate}
-          onChange={(on) => {
-            useAppStore.getState().setAutoUpdate(on);
-            if (on && status !== 'available' && !busy) void checkForUpdates();
-          }}
-          label="Automatiques"
-        />
+        MSIX_STORE_BUILD ? undefined : (
+          <Toggle
+            checked={autoUpdate}
+            onChange={(on) => {
+              useAppStore.getState().setAutoUpdate(on);
+              if (on && status !== 'available' && !busy) void checkForUpdates();
+            }}
+            label="Automatiques"
+          />
+        )
       }
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -89,9 +97,11 @@ export function UpdatesCard() {
         </div>
       )}
       <p className="mt-3 text-[11px] text-muted">
-        {autoUpdate
-          ? 'Les mises à jour s’installent seules sur cet écran, jamais pendant une préparation ou un match.'
-          : 'Mises à jour automatiques désactivées : installation uniquement sur demande.'}
+        {MSIX_STORE_BUILD
+          ? 'Les mises à jour sont gérées par le Microsoft Store.'
+          : autoUpdate
+            ? 'Les mises à jour s’installent seules sur cet écran, jamais pendant une préparation ou un match.'
+            : 'Mises à jour automatiques désactivées : installation uniquement sur demande.'}
       </p>
       <ReleaseNotesDialog open={notesOpen} onClose={() => setNotesOpen(false)} />
     </Card>
