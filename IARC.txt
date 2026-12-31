@@ -1,0 +1,6 @@
+IARC Global Rating ID — Impro Régie
+b250523c-066e-8ede-8320-3fe3473a1cb0
+
+Classification d'âge IARC, en ligne depuis le 26 décembre 2026.
+À utiliser lors de l'onboarding sur un autre store utilisant IARC
+(entrer ce Global Rating ID quand il est demandé).
